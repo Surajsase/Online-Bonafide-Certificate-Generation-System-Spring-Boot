@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Super Admin - Fill Application</title>
+    <link rel="stylesheet" href="/css/bootstrap.min.css">
+</head>
+<body class="container mt-5">
+
+    <h2 class="mb-4 text-center">📄 Fill Bonafide Application (Super Admin)</h2>
+
+    <form method="post" action="/super-admin/fill-application" enctype="multipart/form-data" class="border p-4 rounded shadow-sm">
+        <div class="mb-3">
+            <label for="firstname" class="form-label">First Name</label>
+            <input type="text" class="form-control" name="firstname" required>
+        </div>
+
+        <div class="mb-3">
+            <label for="lastname" class="form-label">Last Name</label>
+            <input type="text" class="form-control" name="lastname" required>
+        </div>
+
+        <div class="mb-3">
+            <label for="email" class="form-label">Student Email</label>
+            <input type="email" class="form-control" name="email" required>
+        </div>
+
+        <div class="mb-3">
+            <label for="rollNo" class="form-label">Roll Number</label>
+            <input type="text" class="form-control" name="rollNo" required>
+        </div>
+
+        <div class="mb-3">
+            <label for="course" class="form-label">Course</label>
+            <input type="text" class="form-control" name="course" required>
+        </div>
+
+        <div class="mb-3">
+            <label for="year" class="form-label">Year</label>
+            <input type="text" class="form-control" name="year" required>
+        </div>
+
+        <div class="mb-3">
+            <label for="purpose" class="form-label">Purpose</label>
+            <input type="text" class="form-control" name="purpose" required>
+        </div>
+
+        <div class="mb-3">
+            <label for="document" class="form-label">Upload Document (PDF, Image etc)</label>
+            <input type="file" class="form-control" name="document" accept=".pdf,.jpg,.jpeg,.png" required>
+        </div>
+
+        <button type="submit" class="btn btn-primary w-100">✅ Submit & Auto Approve</button>
+    </form>
+
+    <div class="text-center mt-4">
+        <a href="/super-admin/dashboard" class="btn btn-secondary">🔙 Back to Dashboard</a>
+    </div>
+
+</body>
+</html>

@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Super Admin Dashboard</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" th:href="@{/css/dark-mode.css}">
+    <style>
+        body {
+            background-color: #f8f9fa;
+        }
+
+        .dashboard-wrapper {
+            max-width: 1200px;
+            margin: auto;
+            padding-top: 40px;
+        }
+
+        .dashboard-card {
+            padding: 30px;
+            border-radius: 20px;
+            background-color: #ffffff;
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .section-title {
+            font-weight: 700;
+            color: #0d6efd;
+            margin-bottom: 20px;
+        }
+
+        .upload-icon {
+            font-size: 50px;
+            color: #0d6efd;
+        }
+
+        .form-label {
+            font-weight: 600;
+        }
+
+        .btn-submit {
+            width: 100%;
+            padding: 12px;
+            font-size: 16px;
+            border-radius: 12px;
+        }
+
+        .card-action {
+            margin-top: 30px;
+        }
+
+        .card h5 {
+            font-weight: 600;
+        }
+
+        .btn-action {
+            width: 100%;
+        }
+
+        .flash-message {
+            margin-top: 15px;
+        }
+
+        .top-buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 25px;
+        }
+    </style>
+</head>
+<body>
+	<body>
+	<div class="container dashboard-wrapper">
+
+	    <!-- Top Navigation -->
+	    <div class="top-buttons">
+	        <h3 class="section-title">👑 Welcome, Super Admin</h3>
+	        <div class="d-flex gap-2">
+	            <button type="button" class="btn btn-outline-secondary" onclick="toggleDarkMode()">🌗 Theme</button>
+	            <a th:href="@{/super-admin/backup}" class="btn btn-outline-success">⬇ Backup CSV</a>
+		            <form th:action="@{/logout}" method="post" style="display: inline;">
+	                <button type="submit" class="btn btn-outline-danger">🔓 Logout</button>
+	            </form>
+	        </div>
+	    </div>
+
+	    <!-- Search and Export -->
+	    <form th:action="@{/super-admin/dashboard}" method="get" class="row g-2 mb-4">
+	        <div class="col-md-5"><input type="text" name="query" class="form-control" th:value="${query}" placeholder="Search name, email, or roll number"></div>
+	        <div class="col-md-3"><input type="text" name="course" class="form-control" th:value="${course}" placeholder="Course"></div>
+	        <div class="col-md-2">
+	            <select name="status" class="form-select">
+	                <option value="">All statuses</option>
+	                <option th:selected="${status == 'NEW'}" value="NEW">New</option>
+	                <option th:selected="${status == 'PENDING'}" value="PENDING">Pending</option>
+	                <option th:selected="${status == 'APPROVED'}" value="APPROVED">Approved</option>
+	                <option th:selected="${status == 'REJECTED'}" value="REJECTED">Rejected</option>
+	            </select>
+	        </div>
+	        <div class="col-md-2 d-flex gap-2">
+	            <button type="submit" class="btn btn-primary flex-grow-1">Search</button>
+	            <a th:href="@{/super-admin/students/export}" class="btn btn-success">CSV</a>
+	        </div>
+	    </form>
+
+	    <!-- Tab Buttons -->
+	    <div class="mb-4 text-center">
+	        <button class="btn btn-outline-primary me-2" onclick="showSection('apply')">📝 Apply for Student</button>
+	        <button class="btn btn-outline-secondary me-2" onclick="showSection('applications')">📄 View Applications</button>
+	        <button class="btn btn-outline-dark me-2" onclick="showSection('passwords')">🔑 Account Management</button>
+	        <button class="btn btn-outline-success" onclick="showSection('audit')">🧾 Audit Log</button>
+	    </div>
+
+	    <div class="row g-4">
+
+	        <!-- Left Column -->
+	        <div class="col-lg-8">
+
+	            <!-- Section: Apply for Student -->
+	            <div id="apply-section" class="dashboard-card">
+	                <h5 class="mb-3">📝 Apply on behalf of a Student</h5>
+
+	                <!-- Flash Messages -->
+	                <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+	                <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+	                <div th:if="${warning}" class="alert alert-warning" th:text="${warning}"></div>
+
+	                <form th:action="@{/super-admin/fill-application}" method="post" enctype="multipart/form-data">
+	                    <div class="row g-3">
+	                        <div class="col-md-6">
+	                            <label class="form-label">First Name</label>
+	                            <input type="text" name="firstname" class="form-control" required>
+	                        </div>
+	                        <div class="col-md-6">
+	                            <label class="form-label">Last Name</label>
+	                            <input type="text" name="lastname" class="form-control" required>
+	                        </div>
+	                        <div class="col-md-6">
+	                            <label class="form-label">Email</label>
+	                            <input type="email" name="email" class="form-control" required>
+	                        </div>
+	                        <div class="col-md-6">
+	                            <label class="form-label">Roll Number</label>
+	                            <input type="text" name="rollNo" class="form-control" required>
+	                        </div>
+	                        <div class="col-md-6">
+	                            <label class="form-label">Course</label>
+	                            <input type="text" name="course" class="form-control" required>
+	                        </div>
+	                        <div class="col-md-6">
+	                            <label class="form-label">Year</label>
+	                            <input type="text" name="year" class="form-control" required>
+	                        </div>
+	                        <div class="col-12">
+	                            <label class="form-label">Purpose</label>
+	                            <input type="text" name="purpose" class="form-control" required>
+	                        </div>
+	                        <div class="col-12">
+	                            <label class="form-label">Upload Document (PDF)</label>
+	                            <input type="file" name="document" class="form-control" accept="application/pdf" required>
+	                        </div>
+	                        <div class="col-12">
+	                            <button type="submit" class="btn btn-success w-100">📤 Submit Application</button>
+	                        </div>
+	                    </div>
+	                </form>
+	            </div>
+
+	            <!-- Section: All Applications -->
+	            <div id="applications-section" class="dashboard-card" style="display: none;">
+	                <h5 class="mb-3">📄 All Student Applications</h5>
+	                <div class="table-responsive">
+	                    <table class="table table-bordered align-middle">
+	                        <thead>
+	                            <tr>
+	                                <th>Name</th>
+	                                <th>Email</th>
+	                                <th>Status</th>
+	                            </tr>
+	                        </thead>
+	                        <tbody>
+	                            <tr th:each="student : ${students}">
+	                                <td th:text="${student.firstname + ' ' + student.lastname}"></td>
+	                                <td th:text="${student.email}"></td>
+	                                <td th:text="${student.status}"></td>
+	                            </tr>
+	                        </tbody>
+	                    </table>
+	                </div>
+	            </div>
+
+	            <!-- Section: Student Password Management -->
+	            <div id="passwords-section" class="dashboard-card" style="display: none;">
+	                <h5 class="mb-3">🔑 Student Password Management</h5>
+	                <p class="text-muted">Original passwords are not stored. Each password is encrypted and can only be replaced.</p>
+	                <div class="table-responsive">
+	                    <table class="table table-bordered align-middle">
+	                        <thead>
+	                            <tr>
+	                                <th>Name</th>
+	                                <th>Email</th>
+	                                <th>Account</th>
+	                                <th>Role</th>
+	                                <th>Password Status</th>
+	                                <th>Set New Password</th>
+	                            </tr>
+	                        </thead>
+	                        <tbody>
+	                            <tr th:each="student : ${students}">
+	                                <td th:text="${student.firstname + ' ' + student.lastname}"></td>
+	                                <td th:text="${student.email}"></td>
+	                                <td>
+	                                    <form th:action="@{'/super-admin/students/' + ${student.id} + '/enabled'}" method="post" class="d-flex gap-2">
+	                                        <select name="enabled" class="form-select form-select-sm">
+	                                            <option th:selected="${student.enabled}" value="true">Enabled</option>
+	                                            <option th:selected="${!student.enabled}" value="false">Disabled</option>
+	                                        </select>
+	                                        <button type="submit" class="btn btn-outline-secondary btn-sm">Save</button>
+	                                    </form>
+	                                </td>
+	                                <td>
+	                                    <form th:action="@{'/super-admin/students/' + ${student.id} + '/role'}" method="post" class="d-flex gap-2">
+	                                        <select name="role" class="form-select form-select-sm">
+	                                            <option th:selected="${student.role == 'STUDENT' or student.role == 'ROLE_STUDENT'}" value="STUDENT">Student</option>
+	                                            <option th:selected="${student.role == 'ADMIN' or student.role == 'ROLE_ADMIN'}" value="ADMIN">Admin</option>
+	                                            <option th:selected="${student.role == 'SUPER_ADMIN' or student.role == 'ROLE_SUPER_ADMIN'}" value="SUPER_ADMIN">Super Admin</option>
+	                                        </select>
+	                                        <button type="submit" class="btn btn-outline-secondary btn-sm">Save</button>
+	                                    </form>
+	                                </td>
+	                                <td>
+	                                    <span th:if="${student.password != null}" class="badge bg-success">Encrypted / Protected</span>
+	                                    <span th:unless="${student.password != null}" class="badge bg-danger">Missing Password</span>
+	                                </td>
+	                                <td>
+	                                    <form th:action="@{'/super-admin/students/' + ${student.id} + '/password'}" method="post" class="d-flex gap-2">
+	                                        <input type="password" name="password" class="form-control form-control-sm" minlength="6" required placeholder="New password">
+	                                        <button type="submit" class="btn btn-warning btn-sm">Update</button>
+	                                    </form>
+	                                </td>
+	                            </tr>
+	                        </tbody>
+	                    </table>
+	                </div>
+	            </div>
+
+	            <!-- Section: Audit Log -->
+	            <div id="audit-section" class="dashboard-card mt-4">
+	                <h5 class="mb-3">🧾 Recent Admin Activity</h5>
+	                <div class="table-responsive">
+	                    <table class="table table-sm table-striped align-middle">
+	                        <thead><tr><th>Time</th><th>Action</th><th>Actor</th><th>Target</th><th>Details</th></tr></thead>
+	                        <tbody>
+	                            <tr th:each="log : ${auditLogs}">
+	                                <td th:text="${#temporals.format(log.createdAt, 'dd-MM-yyyy HH:mm')}"></td>
+	                                <td th:text="${log.action}"></td>
+	                                <td th:text="${log.actor}"></td>
+	                                <td th:text="${log.targetEmail}"></td>
+	                                <td th:text="${log.details}"></td>
+	                            </tr>
+	                        </tbody>
+	                    </table>
+	                </div>
+	            </div>
+
+	        </div>
+
+	        <!-- Right Column -->
+	        <div class="col-lg-4">
+	            <div class="card p-4">
+	                <h5>🕒 Pending Approvals</h5>
+	                <p>Approve or reject students awaiting login access.</p>
+	                <a th:href="@{/super-admin/pending-students}" class="btn btn-outline-primary w-100 mb-3">👁️ View Pending Students</a>
+
+	                <h5 class="mt-4">✅ Approved Students</h5>
+	                <p>See all students approved for login and application.</p>
+	                <a th:href="@{/super-admin/approved-students}" class="btn btn-outline-primary w-100">📜 View Approved Students</a>
+					<h5 class="mt-4">✅ Applications List</h5>
+					    <p>Approve or Reject Applications.</p>
+
+					<a th:href="@{/super-admin/applications}" class="btn btn-outline-success">📄 View All Applications</a>
+					<h5 class="mt-4">✅ Statistics</h5>
+					<a href="/super-admin/statistics" class="btn btn-outline-primary">
+					    📊 View  Statistics
+					</a>
+
+	            </div>
+	        </div>
+
+	    </div>
+	</div>
+	
+
+	<!-- Section Toggler Script -->
+	<script th:src="@{/js/dark-mode.js}"></script>
+	<script>
+	    function showSection(section) {
+	        document.getElementById('apply-section').style.display = section === 'apply' ? 'block' : 'none';
+	        document.getElementById('applications-section').style.display = section === 'applications' ? 'block' : 'none';
+	        document.getElementById('passwords-section').style.display = section === 'passwords' ? 'block' : 'none';
+	        document.querySelector('#audit-section').style.display = section === 'audit' ? 'block' : 'none';
+	    }
+	</script>
+	
+	</body>

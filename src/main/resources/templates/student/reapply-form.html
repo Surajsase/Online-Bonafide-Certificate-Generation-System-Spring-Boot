@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Reapply Form</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5f7fa;
+            padding: 40px;
+        }
+
+        h2 {
+            text-align: center;
+            color: #333;
+        }
+
+        form {
+            background-color: #fff;
+            max-width: 500px;
+            margin: 0 auto;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        label {
+            display: block;
+            margin-top: 15px;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #555;
+        }
+
+        input[type="text"],
+        input[type="file"] {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 16px;
+        }
+
+        button {
+            margin-top: 20px;
+            width: 100%;
+            padding: 12px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #0056b3;
+        }
+    </style>
+</head>
+<body>
+<h2>Reapply for Certificate</h2>
+
+<form th:action="@{/student/reapply}" method="post" enctype="multipart/form-data">
+    <input type="hidden" name="email" th:value="${student.email}" />
+
+    <label>First Name:</label>
+    <input type="text" name="firstname" th:value="${student.firstname}" required />
+
+    <label>Last Name:</label>
+    <input type="text" name="lastname" th:value="${student.lastname}" required />
+
+    <label>Branch:</label>
+    <input type="text" name="course" th:value="${student.course}" required />
+
+    <label>PRN:</label>
+    <input type="text" name="RollNo" th:value="${student.RollNo}" required />
+
+    <label>Upload Document:</label>
+    <input type="file" name="document" required />
+
+    <button type="submit">Submit Reapplication</button>
+</form>
+</body>
+</html>
+

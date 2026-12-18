@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Manage Applications | Super Admin</title>
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+    <style>
+        body {
+            background: linear-gradient(to right, #f3f9ff, #ffffff);
+            padding: 40px;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        .card {
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+            border-radius: 18px;
+            padding: 30px;
+            background-color: white;
+        }
+
+        .table thead {
+            background-color: #6610f2;
+            color: white;
+        }
+
+        .badge-status {
+            font-size: 0.85rem;
+            padding: 6px 12px;
+            border-radius: 20px;
+        }
+
+        .btn-sm {
+            margin: 0 2px;
+        }
+
+        .generate-link {
+            font-size: 0.85rem;
+            color: #198754;
+            text-decoration: underline;
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .btn-back {
+            background-color: #6f42c1;
+            color: white;
+            padding: 8px 20px;
+            border-radius: 8px;
+        }
+
+        .btn-back:hover {
+            background-color: #5a32a3;
+        }
+    </style>
+</head>
+<body>
+	<div class="row text-center g-4">
+		    <div class="col-md-2">
+		      <div class="card shadow-sm">
+		        <div class="card-body">
+		          <h5>Total Applications</h5>
+		          <h3 th:text="${total}">0</h3>
+		        </div>
+		      </div>
+		    </div>
+
+		    <div class="col-md-2">
+		      <div class="card shadow-sm">
+		        <div class="card-body">
+		          <h5>Pending</h5>
+		          <h3 class="text-warning" th:text="${pending}">0</h3>
+		        </div>
+		      </div>
+		    </div>
+
+		    <div class="col-md-2">
+		      <div class="card shadow-sm">
+		        <div class="card-body">
+		          <h5>Approved</h5>
+		          <h3 class="text-success" th:text="${approved}">0</h3>
+		        </div>
+		      </div>
+		    </div>
+
+		    <div class="col-md-2">
+		      <div class="card shadow-sm">
+		        <div class="card-body">
+		          <h5>Rejected</h5>
+		          <h3 class="text-danger" th:text="${rejected}">0</h3>
+		        </div>
+		      </div>
+		    </div>
+
+		    <div class="col-md-2">
+		      <div class="card shadow-sm">
+		        <div class="card-body">
+		          <h5 class="card-title">Reapplied</h5>
+		          <h3 class="text-secondary" th:text="${reapplied}">0</h3>
+		        </div>
+		      </div>
+		    </div>
+		  </div>
+
+<div class="container mt-3">
+  <div th:if="${success}" class="alert alert-success alert-dismissible fade show" role="alert">
+    <span th:text="${success}"></span>
+    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+  </div>
+  <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+    <span th:text="${error}"></span>
+    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+  </div>
+  <div th:if="${warning}" class="alert alert-warning alert-dismissible fade show" role="alert">
+    <span th:text="${warning}"></span>
+    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+  </div>
+</div>
+
+<div class="container">
+    <div class="card">
+        <div class="page-header">
+            <h3 class="text-primary fw-semibold"><i class="fa fa-user-shield me-2"></i>Super Admin - Manage Applications</h3>
+            <a href="/super-admin/dashboard" class="btn btn-back"><i class="fa fa-arrow-left me-2"></i>Back to Dashboard</a>
+        </div>
+
+        <div class="d-flex gap-2 mb-3">
+            <form th:action="@{/super-admin/students/bulk-approve}" method="post" id="bulkApproveForm"></form>
+            <button type="submit" form="bulkApproveForm" class="btn btn-success">Approve Selected</button>
+            <form th:action="@{/super-admin/students/bulk-reject}" method="post" id="bulkRejectForm">
+                <input type="hidden" name="reason" value="Bulk rejected by super admin">
+            </form>
+            <button type="submit" form="bulkRejectForm" class="btn btn-danger">Reject Selected</button>
+        </div>
+
+        <div class="d-flex gap-2 mb-3">
+            <span class="badge bg-danger">Expired certificates: <span th:text="${expiredCertificates}">0</span></span>
+            <span class="badge bg-warning text-dark">Expiring soon: <span th:text="${expiringSoon}">0</span></span>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-bordered table-hover align-middle">
+                <thead class="text-center">
+                <tr>
+                    <th><input type="checkbox" id="selectAll" aria-label="Select all applications"></th>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Course</th>
+                    <th>Roll No</th>
+                    <th>Status</th>
+                    <th>Document</th>
+                    <th>Action</th>
+                    <th>Certificate</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="student : ${students}" class="text-center">
+                    <td>
+                        <input type="checkbox" name="ids" th:value="${student.id}" form="bulkApproveForm" class="bulk-checkbox">
+                        <input type="checkbox" name="ids" th:value="${student.id}" form="bulkRejectForm" class="bulk-checkbox-reject" style="display:none">
+                    </td>
+                    <td th:text="${student.id}"></td>
+                    <td th:text="${student.firstname + ' ' + student.lastname}"></td>
+                    <td th:text="${student.email}"></td>
+                    <td th:text="${student.course}"></td>
+                    <td th:text="${student.rollNo}"></td>
+                    <td>
+                        <span th:switch="${student.status}">
+                            <span th:case="'PENDING'" class="badge bg-warning text-dark badge-status">Pending</span>
+                            <span th:case="'APPROVED'" class="badge bg-success badge-status">Approved</span>
+                            <span th:case="'REJECTED'" class="badge bg-danger badge-status">Rejected</span>
+                            <span th:case="*" class="badge bg-secondary badge-status" th:text="${student.status}"></span>
+                        </span>
+                    </td>
+                    <td>
+                        <a th:if="${student.documentPath != null}"
+                           th:href="@{'/uploads/' + ${student.documentPath}}" target="_blank"
+                           class="btn btn-outline-primary btn-sm">View</a>
+                    </td>
+                    <td>
+                        <div class="d-flex justify-content-center">
+                            <form th:action="@{'/super-admin/applications/' + ${student.id} + '/approve'}" method="post">
+                                <button type="submit" class="btn btn-success btn-sm">Approve</button>
+                            </form>
+
+                            <!-- Reject modal button -->
+                            <button type="button" class="btn btn-danger btn-sm"
+                                    th:data-bs-toggle="modal"
+                                    th:data-bs-target="'#rejectModal-' + ${student.id}">
+                                Reject
+                            </button>
+
+                            <!-- Modal for rejection -->
+                            <div class="modal fade" th:id="'rejectModal-' + ${student.id}" tabindex="-1">
+                                <div class="modal-dialog">
+                                    <form th:action="@{'/super-admin/applications/' + ${student.id} + '/reject'}" method="post">
+                                        <div class="modal-content">
+                                            <div class="modal-header">
+                                                <h5 class="modal-title">Reject Application</h5>
+                                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                            </div>
+                                            <div class="modal-body">
+                                                <label>Reason for Rejection:</label>
+                                                <textarea class="form-control" name="reason" rows="3" required></textarea>
+                                            </div>
+                                            <div class="modal-footer">
+                                                <button type="submit" class="btn btn-danger">Confirm Reject</button>
+                                            </div>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        <a th:if="${student.status == 'APPROVED'}"
+                           th:href="@{'/generate-certificate/' + ${student.id}}"
+                           class="generate-link" target="_blank">
+                            Generate
+                        </a>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    document.getElementById('selectAll')?.addEventListener('change', function () {
+        document.querySelectorAll('.bulk-checkbox').forEach(function (checkbox) { checkbox.checked = this.checked; }, this);
+        document.querySelectorAll('.bulk-checkbox-reject').forEach(function (checkbox) { checkbox.checked = this.checked; });
+    });
+</script>
+</body>
+</html>
+

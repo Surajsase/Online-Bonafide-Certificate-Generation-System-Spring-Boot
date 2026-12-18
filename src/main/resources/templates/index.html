@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Bonafide Certificate Portal</title>
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" />
+    <style>
+        body {
+            height: 100vh;
+            margin: 0;
+            background: linear-gradient(135deg, #007bff, #6f42c1);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: white;
+            overflow: hidden;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 20px;
+            padding: 50px 30px;
+            text-align: center;
+            backdrop-filter: blur(12px);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.25);
+            max-width: 600px;
+            width: 100%;
+            opacity: 0;
+            transform: translateY(30px);
+            animation: fadeInUp 1s ease forwards;
+        }
+        @keyframes fadeInUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+        }
+        p.description {
+            font-size: 1.1rem;
+            margin-bottom: 30px;
+        }
+        .btn-login, .btn-signup {
+            padding: 12px 30px;
+            font-size: 1.2rem;
+            border-radius: 30px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            margin: 10px;
+        }
+        .btn-login {
+            background-color: #ffc107;
+            color: #000;
+        }
+        .btn-login:hover {
+            background-color: #e0a800;
+            color: #fff;
+        }
+        .btn-signup {
+            background-color: #17a2b8;
+            color: #fff;
+        }
+        .btn-signup:hover {
+            background-color: #138496;
+        }
+        .role-info {
+            margin-top: 20px;
+            font-size: 0.95rem;
+            color: #f8f9fa;
+        }
+        .role-info span {
+            font-weight: bold;
+            color: #ffd966;
+        }
+    </style>
+</head>
+<body>
+
+<div class="glass-card">
+    <h1>Welcome to Bonafide Certificate Portal</h1>
+    <p class="description">A unified platform for Students and Admins</p>
+
+    <div>
+        <a th:href="@{/student/login}" class="btn btn-login">Sign In</a>
+        <a th:href="@{/student/signup}" class="btn btn-signup">Student Sign Up</a>
+    </div>
+
+    <div class="role-info mt-4">
+        <p>Students can apply, track, and download certificates.</p>
+        <p>Admins can review and approve applications.</p>
+        <p><span>Use your registered email and password to login.</span></p>
+    </div>
+</div>
+
+</body>
+</html>

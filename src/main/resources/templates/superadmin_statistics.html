@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Student Statistics</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" />
+    <style>
+        body {
+            background: #f0f2f5;
+            padding: 40px;
+        }
+
+        .container {
+            background: #fff;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        .chart-container {
+            display: none;
+            margin-top: 40px;
+        }
+
+        canvas {
+            margin-bottom: 40px;
+        }
+
+        .btn-group {
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h3 class="text-primary mb-4">📊 Student Application Statistics</h3>
+
+    <div class="btn-group" role="group">
+        <button class="btn btn-outline-primary" onclick="showChart('total')">Total Applications</button>
+        <button class="btn btn-outline-success" onclick="showChart('course')">Course-wise</button>
+        <button class="btn btn-outline-warning" onclick="showChart('year')">Year-wise</button>
+        <button class="btn btn-outline-info" onclick="showChart('combo')">Course + Year</button>
+    </div>
+
+    <!-- Total Applications -->
+    <div class="chart-container" id="totalContainer">
+        <h5>Total Applications: <span class="text-success" th:text="${totalApplications}"></span></h5>
+    </div>
+
+    <!-- Course-wise -->
+    <div class="chart-container" id="courseContainer">
+        <h5 class="text-secondary">✅ Approved Students by Course</h5>
+        <canvas id="courseChart" height="150"></canvas>
+    </div>
+
+    <!-- Year-wise -->
+    <div class="chart-container" id="yearContainer">
+        <h5 class="text-secondary">📅 Approved Students by Year</h5>
+        <canvas id="yearChart" height="150"></canvas>
+    </div>
+
+    <!-- Course + Year-wise -->
+    <div class="chart-container" id="comboContainer">
+        <h5 class="text-secondary">🎯 Approved Students by Course & Year</h5>
+        <canvas id="comboChart" height="150"></canvas>
+		
+    </div>
+	<a th:href="@{/super-admin/dashboard}" class="back-link">
+	        <i class="fa fa-arrow-left icon"></i>Back to Dashboard
+			</a>
+</div>
+
+<script th:inline="javascript">
+    const courseLabels = [[${courseLabels}]];
+    const courseData = [[${courseData}]];
+    const yearLabels = [[${yearLabels}]];
+    const yearData = [[${yearData}]];
+    const comboLabels = [[${comboLabels}]];
+    const comboData = [[${comboData}]];
+    function showChart(type) {
+        document.getElementById("totalContainer").style.display = "none";
+        document.getElementById("courseContainer").style.display = "none";
+        document.getElementById("yearContainer").style.display = "none";
+        document.getElementById("comboContainer").style.display = "none";
+
+        document.getElementById(type + "Container").style.display = "block";
+    }
+
+    // Load default chart
+    showChart('total');
+
+    new Chart(document.getElementById('courseChart').getContext('2d'), {
+        type: 'bar',
+        data: {
+            labels: courseLabels,
+            datasets: [{
+                label: 'Approved Students',
+                data: courseData,
+                backgroundColor: '#0d6efd'
+            }]
+        },
+        options: {
+            responsive: true,
+            scales: {
+                y: { beginAtZero: true, title: { display: true, text: 'Students' }},
+                x: { title: { display: true, text: 'Course' }}
+            }
+        }
+    });
+
+    new Chart(document.getElementById('yearChart').getContext('2d'), {
+        type: 'bar',
+        data: {
+            labels: yearLabels,
+            datasets: [{
+                label: 'Approved Students',
+                data: yearData,
+                backgroundColor: '#ffc107'
+            }]
+        },
+        options: {
+            responsive: true,
+            scales: {
+                y: { beginAtZero: true, title: { display: true, text: 'Students' }},
+                x: { title: { display: true, text: 'Year' }}
+            }
+        }
+    });
+
+    new Chart(document.getElementById('comboChart').getContext('2d'), {
+        type: 'bar',
+        data: {
+            labels: comboLabels,
+            datasets: [{
+                label: 'Approved Students',
+                data: comboData,
+                backgroundColor: '#20c997'
+            }]
+        },
+        options: {
+            responsive: true,
+            scales: {
+                y: { beginAtZero: true, title: { display: true, text: 'Students' }},
+                x: { title: { display: true, text: 'Course + Year' }}
+            }
+        }
+    });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Unapproved Students</title>
+</head>
+<body>
+
+<h2>Unapproved Student Accounts</h2>
+
+<table border="1">
+    <thead>
+        <tr>
+            <th>Email</th>
+            <th>Name</th>
+            <th>Action</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr th:each="student : ${unapprovedStudents}">
+            <td th:text="${student.email}"></td>
+            <td th:text="${student.firstname + ' ' + student.lastname}"></td>
+            <td>
+                <form th:action="@{'/admin/approve-student/' + ${student.id}}" method="post">
+                    <button type="submit">Approve</button>
+                </form>
+            </td>
+        </tr>
+    </tbody>
+</table>
+
+</body>
+</html>

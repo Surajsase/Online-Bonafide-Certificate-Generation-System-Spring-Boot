@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Approved Students</title>
+    <meta charset="UTF-8">
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+    <style>
+        body {
+            background: linear-gradient(to right, #e3f2fd, #ffffff);
+            font-family: 'Segoe UI', sans-serif;
+            padding: 40px;
+        }
+
+        .container {
+            background-color: #ffffff;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        h2 {
+            font-weight: 600;
+            color: #0d6efd;
+            margin-bottom: 25px;
+        }
+
+        .table thead {
+            background-color: #0d6efd;
+            color: white;
+        }
+
+        .table td, .table th {
+            vertical-align: middle;
+        }
+
+        .cell-name {
+            font-weight: 600;
+            color: #0d47a1;
+        }
+
+        .cell-email {
+            font-style: italic;
+            color: #00796b;
+        }
+
+        .cell-course {
+            font-weight: 500;
+            color: #6a1b9a;
+        }
+
+        .cell-year {
+            color: #e65100;
+            font-weight: 500;
+        }
+
+        .back-link {
+            margin-top: 20px;
+            display: inline-block;
+            padding: 8px 16px;
+            background-color: #6c757d;
+            color: white;
+            border-radius: 8px;
+            text-decoration: none;
+            transition: background-color 0.3s;
+        }
+
+        .back-link:hover {
+            background-color: #5a6268;
+        }
+
+        .icon {
+            margin-right: 8px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2><i class="fa fa-check-circle icon"></i>Approved Students</h2>
+
+    <div class="table-responsive">
+        <table class="table table-bordered table-hover align-middle">
+            <thead class="text-center">
+                <tr>
+                    <th>Full Name</th>
+                    <th>Email</th>
+                    <th>Course</th>
+                    <th>Year</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="student : ${students}" class="text-center">
+                    <td class="cell-name" th:text="${student.firstname + ' ' + student.lastname}"></td>
+                    <td class="cell-email" th:text="${student.email}"></td>
+                    <td class="cell-course" th:text="${student.course}"></td>
+                    <td class="cell-year" th:text="${student.year}"></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <a th:href="@{/super-admin/dashboard}" class="back-link">
+        <i class="fa fa-arrow-left icon"></i>Back to Dashboard
+    </a>
+</div>
+
+</body>
+</html>
+

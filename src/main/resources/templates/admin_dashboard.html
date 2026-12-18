@@ -1,0 +1,149 @@
+	<!DOCTYPE html>
+	<html xmlns:th="http://www.thymeleaf.org" lang="en">
+	<head>
+	  <meta charset="UTF-8">
+	  <title>Admin Dashboard | GCOEK</title>
+	  <meta name="viewport" content="width=device-width, initial-scale=1">
+	  <link rel="stylesheet"
+	        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" />
+	  <link rel="stylesheet"
+	        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+	  <style>
+	    body {
+	      background: linear-gradient(to right, #e8f0fe, #ffffff);
+	      font-family: 'Segoe UI', sans-serif;
+	    }
+	
+	    .dashboard-header {
+	      display: flex;
+	      justify-content: space-between;
+	      align-items: center;
+	      margin-bottom: 30px;
+	    }
+	
+	    .dashboard-header h2 {
+	      font-weight: 600;
+	      color: #343a40;
+	    }
+	
+	    .btn-logout {
+	      background-color: #dc3545;
+	      color: white;
+	      font-weight: 500;
+	      border-radius: 8px;
+	      padding: 8px 18px;
+	    }
+	
+	    .btn-logout:hover {
+	      background-color: #c82333;
+	    }
+	
+	    .card {
+	      border: none;
+	      border-radius: 16px;
+	      transition: transform 0.3s ease, box-shadow 0.3s ease;
+	    }
+	
+	    .card:hover {
+	      transform: translateY(-5px);
+	      box-shadow: 0 12px 24px rgba(0, 0, 0, 0.1);
+	    }
+	
+	    .card h5 {
+	      font-weight: 600;
+	      color: #6c757d;
+	    }
+	
+	    .card h3 {
+	      font-weight: bold;
+	      font-size: 2rem;
+	    }
+	
+	    .manage-btn {
+	      font-size: 1rem;
+	      padding: 12px 24px;
+	      border-radius: 10px;
+	    }
+	
+	    @media (max-width: 768px) {
+	      .dashboard-header {
+	        flex-direction: column;
+	        gap: 15px;
+	      }
+	    }
+	  </style>
+	</head>
+	<body>
+	
+	<div class="container py-4">
+	  <!-- Dashboard Header -->
+	  <div class="dashboard-header">
+	    <h2>📊 Admin Dashboard</h2>
+	    <a th:href="@{/logout}" class="btn btn-logout">
+	      <i class="fa fa-sign-out-alt me-2"></i>Logout
+	    </a>
+	  </div>
+	
+	  <!-- Stats Cards -->
+	  <!-- Stats Cards -->
+	  <div class="row text-center g-4">
+	    <div class="col-md-3">
+	      <div class="card shadow-sm">
+	        <div class="card-body">
+	          <h5>Total Applications</h5>
+	          <h3 th:text="${total}">0</h3>
+	        </div>
+	      </div>
+	    </div>
+
+	    <div class="col-md-3">
+	      <div class="card shadow-sm">
+	        <div class="card-body">
+	          <h5>Pending</h5>
+	          <h3 class="text-warning" th:text="${pending}">0</h3>
+	        </div>
+	      </div>
+	    </div>
+
+	    <div class="col-md-3">
+	      <div class="card shadow-sm">
+	        <div class="card-body">
+	          <h5>Approved</h5>
+	          <h3 class="text-success" th:text="${approved}">0</h3>
+	        </div>
+	      </div>
+	    </div>
+
+	    <div class="col-md-3">
+	      <div class="card shadow-sm">
+	        <div class="card-body">
+	          <h5>Rejected</h5>
+	          <h3 class="text-danger" th:text="${rejected}">0</h3>
+	        </div>
+	      </div>
+	    </div>
+
+	    <div class="col-md-3">
+	      <div class="card shadow-sm">
+	        <div class="card-body">
+	          <h5 class="card-title">Reapplied</h5>
+	          <h3 class="text-secondary" th:text="${reapplied}">0</h3>
+	        </div>
+	      </div>
+	    </div>
+	  </div>
+	 
+	
+	  <!-- Manage Button -->
+	  <div class="text-center mt-5">
+	    <a href="/admin/applications" class="btn btn-primary manage-btn">
+	      <i class="fa fa-cogs me-2"></i>Manage Applications
+	    </a>
+	  </div>
+	</div>
+	
+
+
+	
+	</body>
+	</html>

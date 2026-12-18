@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Manage Applications | Admin</title>
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+    <style>
+        body {
+            background: linear-gradient(to right, #e3f2fd, #ffffff);
+            padding: 40px;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        .card {
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+            border-radius: 18px;
+            padding: 30px;
+            background-color: white;
+        }
+
+        .table thead {
+            background-color: #0d6efd;
+            color: white;
+            font-size: 1rem;
+        }
+
+        .badge-status {
+            font-size: 0.85rem;
+            padding: 6px 12px;
+            border-radius: 20px;
+        }
+
+        .btn-sm {
+            margin: 0 2px;
+        }
+
+        .generate-link {
+            font-size: 0.85rem;
+            color: #28a745;
+            text-decoration: underline;
+            font-weight: 500;
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .btn-back {
+            background-color: #6c757d;
+            color: white;
+            padding: 8px 20px;
+            border-radius: 8px;
+            font-weight: 500;
+        }
+
+        .btn-back:hover {
+            background-color: #5a6268;
+        }
+
+        .table-responsive {
+            overflow-x: auto;
+        }
+
+        @media (max-width: 768px) {
+            .page-header {
+                flex-direction: column;
+                gap: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+	
+<div class="container mt-3">
+  <div th:if="${success}" class="alert alert-success alert-dismissible fade show" role="alert">
+    <span th:text="${success}"></span>
+    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+  </div>
+  <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+    <span th:text="${error}"></span>
+    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+  </div>
+  <div th:if="${warning}" class="alert alert-warning alert-dismissible fade show" role="alert">
+    <span th:text="${warning}"></span>
+    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+  </div>
+</div>
+<div class="container">
+    <div class="card">
+        <!-- Header -->
+        <div class="page-header">
+            <h3 class="text-primary fw-semibold"><i class="fa fa-file-alt me-2"></i>Student Applications</h3>
+            <a href="/admin/dashboard" class="btn btn-back">
+                <i class="fa fa-arrow-left me-2"></i>Back to Dashboard
+            </a>
+        </div>
+
+        <!-- Table -->
+		
+        <div class="table-responsive">
+            <table class="table table-bordered table-hover align-middle">
+                <thead class="text-center">
+                <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Email</th>
+					<th>Branch</th>
+					<th>PRN</th>
+                    <th>Status</th>
+                    <th>Document</th>
+                    <th>Action</th>
+                    <th>Certificate</th>
+					
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="student : ${students}" class="text-center">
+                    <td th:text="${student.id}"></td>
+                    <td th:text="${student.firstname}"></td>
+                    <td th:text="${student.email}"></td>
+					<td th:text="${student.course}"></td>
+					<td th:text="${student.RollNo}"></td>
+
+                    <td>
+                        <span th:switch="${student.status}">
+                            <span th:case="'PENDING'" class="badge bg-warning text-dark badge-status">Pending</span>
+                            <span th:case="'APPROVED'" class="badge bg-success badge-status">Approved</span>
+                            <span th:case="'REJECTED'" class="badge bg-danger badge-status">Rejected</span>
+                            <span th:case="*" class="badge bg-secondary badge-status" th:text="${student.status}">Unknown</span>
+                        </span>
+                    </td>
+                    <td>
+                        <a th:if="${student.documentPath != null}"
+                           th:href="@{'/uploads/' + ${student.documentPath}}" target="_blank"
+                           class="btn btn-outline-primary btn-sm">View</a>
+                    </td>
+                    <td>
+                        <div class="d-flex justify-content-center">
+							<form th:action="@{'/admin/applications/' + ${student.id} + '/approve'}" method="post">
+							    <button type="submit" class="btn btn-success btn-sm">
+							         
+							        Approve
+							    </button>
+							</form>
+
+							
+							<!-- Reject Button triggers modal -->
+							<button type="button" class="btn btn-danger btn-sm" data-bs-toggle="modal" th:data-bs-target="'#rejectModal-' + ${student.id}">Reject</button>
+
+							<!-- Modal -->
+							<div class="modal fade" th:id="'rejectModal-' + ${student.id}" tabindex="-1">
+							  <div class="modal-dialog">
+							    <form th:action="@{'/admin/applications/' + ${student.id} + '/reject'}" method="post">
+							      <div class="modal-content">
+							        <div class="modal-header">
+							          <h5 class="modal-title">Reject Application</h5>
+							          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+							        </div>
+									<!-- Modal Body -->
+									<div class="modal-body">
+									    <label for="reason">Reason for Rejection:</label>
+									    
+									    <div th:if="${student.status == 'APPROVED'}" class="text-danger">
+									        ✅ This application is already approved. You cannot reject it.
+									    </div>
+									    
+									    <div th:if="${student.status != 'APPROVED'}">
+									        <textarea name="reason" class="form-control" required></textarea>
+									    </div>
+									</div>
+
+									<button type="submit" class="btn btn-danger"
+									        th:disabled="${student.status == 'APPROVED'}">
+									    Confirm Reject
+									</button>
+
+							      </div>
+							    </form>
+							  </div>
+							</div>
+							
+
+                        </div>
+                    </td>
+                    <td>
+                        <a th:if="${student.status == 'APPROVED'}"
+                           th:href="@{'/admin/generate-certificate/' + ${student.id}}" target="_blank"
+                           class="generate-link">Generate</a>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+<!-- ✅ Bootstrap JS for dismissable alerts -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<!-- Rejection Reason Modal -->
+<div class="modal fade" id="rejectionModal" tabindex="-1" aria-labelledby="rejectionModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <form th:action="@{/admin/reject-with-reason}" method="post">
+      <input type="hidden" name="applicationId" id="modalAppId">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="rejectionModalLabel">Rejection Reason</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div class="mb-3">
+            <label for="reason" class="form-label">Reason for Rejection</label>
+            <textarea class="form-control" name="reason" id="reason" rows="4" required></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="submit" class="btn btn-danger">Submit</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+<div class="container mt-4">
+	<div class="card">
+
+ <h3 class="text-primary fw-semibold"><i class="fa fa-file-alt me-2"></i>Branchwise Verification PDFs</h3>
+  <ul class="list-group">
+    <li class="list-group-item d-flex justify-content-between align-items-center">
+      <span>Artificial Intelligence and Data Science Engineering</span>
+      <a href="/branch-pdfs/AI.pdf" target="_blank" class="btn btn-sm btn-outline-primary">View</a>
+    </li>
+    <li class="list-group-item d-flex justify-content-between align-items-center">
+      <span>Computer Science Engineering</span>
+      <a href="/branch-pdfs/CSE.pdf" target="_blank" class="btn btn-sm btn-outline-primary">View</a>
+    </li>
+    <li class="list-group-item d-flex justify-content-between align-items-center">
+      <span>Electronics and Telecommunications Engineering</span>
+      <a href="/branch-pdfs/ENTC.pdf" target="_blank" class="btn btn-sm btn-outline-primary">View</a>
+    </li>
+    <li class="list-group-item d-flex justify-content-between align-items-center">
+      <span>Mechanical & Automation Engineering</span>
+      <a href="/branch-pdfs/MECH.pdf" target="_blank" class="btn btn-sm btn-outline-primary">View</a>
+    </li>
+    <li class="list-group-item d-flex justify-content-between align-items-center">
+      <span>Electrical Engineering</span>
+      <a href="/branch-pdfs/Electrical.pdf" target="_blank" class="btn btn-sm btn-outline-primary">View</a>
+    </li>
+  </ul>
+</div>
+
+
+
+</body>
+</html>

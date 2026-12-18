@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <title>Login Portal</title>
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" />
+    <style>
+        body {
+            height: 100vh;
+            margin: 0;
+            background: linear-gradient(135deg, #17a2b8, #6c757d);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            transition: background 0.5s ease, color 0.5s ease;
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 20px;
+            padding: 50px 30px;
+            text-align: center;
+            backdrop-filter: blur(12px);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.25);
+            max-width: 450px;
+            width: 100%;
+            opacity: 0;
+            transform: translateY(30px);
+            animation: fadeInUp 1s ease forwards;
+        }
+
+        @keyframes fadeInUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        h3 {
+            font-size: 1.8rem;
+            margin-bottom: 20px;
+            color: #fff;
+        }
+
+        .form-control {
+            border-radius: 30px;
+        }
+
+        .btn-login {
+            border-radius: 30px;
+            padding: 12px 24px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-top: 15px;
+        }
+
+        .error-msg {
+            color: #ffdddd;
+            background-color: #dc3545;
+            padding: 8px;
+            margin-top: 10px;
+            border-radius: 8px;
+        }
+
+        .success-msg {
+            color: #d4edda;
+            background-color: #28a745;
+            padding: 8px;
+            border-radius: 8px;
+        }
+
+        .action-links {
+            margin-top: 25px;
+            text-align: center;
+        }
+
+        .action-links a {
+            color: #ffc107;
+            font-weight: 500;
+            text-decoration: none;
+            display: block;
+            margin-top: 10px;
+        }
+
+        .action-links a:hover {
+            text-decoration: underline;
+        }
+
+        .top-bar {
+            position: absolute;
+            top: 20px;
+            left: 30px;
+            right: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .home-link {
+            font-weight: 500;
+            color: #fff;
+            text-decoration: none;
+            font-size: 1rem;
+            padding: 8px 16px;
+            border: 1px solid #fff;
+            border-radius: 25px;
+            transition: all 0.3s ease;
+        }
+
+        .home-link:hover {
+            background-color: rgba(255, 255, 255, 0.2);
+            text-decoration: none;
+        }
+
+        .dark-mode-toggle {
+            cursor: pointer;
+            font-size: 1.4rem;
+            color: #fff;
+        }
+
+        /* Dark Mode */
+        body.dark-mode {
+            background: linear-gradient(135deg, #1a1a1a, #333);
+            color: #eee;
+        }
+
+        body.dark-mode .glass-card {
+            background: rgba(0, 0, 0, 0.5);
+            color: #fff;
+        }
+
+        body.dark-mode .form-control {
+            background-color: #333;
+            color: #fff;
+            border: 1px solid #555;
+        }
+
+        body.dark-mode .form-control::placeholder {
+            color: #ccc;
+            opacity: 1;
+        }
+
+        .form-control::placeholder {
+            color: #666;
+            opacity: 1;
+        }
+
+        body.dark-mode .btn-login {
+            background-color: #ffc107;
+            color: #000;
+        }
+
+        body.dark-mode .action-links a {
+            color: #ffc107;
+        }
+
+        body.dark-mode .home-link {
+            color: #ffc107;
+            border-color: #ffc107;
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- 🌗 Top Bar with Home & Dark Mode Toggle -->
+<div class="top-bar">
+    <a th:href="@{/}" class="home-link">🏠 Home</a>
+    <div class="dark-mode-toggle" onclick="toggleDarkMode()">🌗</div>
+</div>
+
+<div class="glass-card">
+    <h3>🔐 Login Portal – Student & Admin</h3>
+
+    <p th:if="${param.logout}" class="success-msg">
+        ✅ You have successfully logged out.
+    </p>
+
+    <form th:action="@{/student/login}" method="post">
+        <div class="mb-3">
+            <input type="email" class="form-control" name="email" placeholder="Enter your email" required>
+        </div>
+        <div class="mb-4">
+            <input type="password" class="form-control" name="password" placeholder="Enter password" required>
+        </div>
+        <button type="submit" class="btn btn-primary btn-login w-100">Login</button>
+
+        <div th:if="${param.error}" class="error-msg mt-3">
+            Invalid email or password.
+        </div>
+    </form>
+
+    <div class="action-links">
+        <a th:href="@{/student/signup}">✏️ New User? Register here</a>
+        <a th:href="@{/student/forgot_password}">🔒 Forgot Password?</a>
+    </div>
+</div>
+
+<script>
+    function toggleDarkMode() {
+        document.body.classList.toggle('dark-mode');
+    }
+</script>
+
+</body>
+</html>
